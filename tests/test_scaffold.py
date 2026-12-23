@@ -128,7 +128,7 @@ def test_force_fusiona_indice_sin_perder_features(run, proyecto_sdd: Path):
 # --- S2: --nombre no puede escapar de --ruta ---------------------------------
 
 
-@pytest.mark.parametrize("nombre", ["../fuera", "..\\fuera", "a/b", "a\\b", "C:fuera", "..", ".", "  "])
+@pytest.mark.parametrize("nombre", ["../fuera", "..\\fuera", "a/b", "a\\b", "C:fuera", "..", ".", "...", "app.", "app ", "  "])
 def test_nombre_con_ruta_se_rechaza(run, tmp_path: Path, nombre: str):
     destino = tmp_path / "dentro"
     destino.mkdir()

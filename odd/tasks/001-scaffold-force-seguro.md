@@ -11,7 +11,7 @@ Estado: En curso · Fecha: 2026-12-23 · Autor: Edgar López Martínez
 
 ## Specs
 - S1: Con `--force`, ningún archivo existente se sobrescribe (constitución, guías, plantillas, propuestas); el índice `Documentacion/README.md` conserva su contenido y solo gana las entradas que falten.
-- S2: `--nombre` con separadores de ruta (`/`, `\`, `:`), vacío o igual a `.`/`..` se rechaza con error y sin crear nada.
+- S2: `--nombre` con separadores de ruta (`/`, `\`, `:`), vacío, con punto o espacio final (incluye `.`, `..`, `...`) se rechaza con error y sin crear nada.
 - S3: Hay tests automáticos de los scripts y un workflow de CI que los corre en Linux y Windows (Python 3.9 y 3.12).
 
 ## Tasks
@@ -27,3 +27,4 @@ Estado: En curso · Fecha: 2026-12-23 · Autor: Edgar López Martínez
 - 2026-12-23 T1: 13 tests (scaffold, nueva_spec, nueva_tarea, validar_spec) + CI ubuntu/windows × 3.9/3.12. `python -m pytest -q` → 13 passed (local 3.12; 3.9 solo en CI). Risk: none. Siguiente: T2.
 - 2026-12-23 T2: rojo observado (2 failed: constitución/guías/plantillas pisadas, índice reescrito sin `## Features (SDD)`). `copy_new`/`write_new`/`write_index` en scaffold.py → `python -m pytest -q` 15 passed. Risk: item 1 (comportamiento de la CLI `--force`). Siguiente: T3.
 - 2026-12-23 T3: rojo observado (7 failed: `../fuera` creaba fuera de --ruta). `nombre_valido` en scaffold.py rechaza `/`, `\`, `:`, vacío, `.` y `..` → `python -m pytest -q` 24 passed. Risk: item 1 (validación nueva de la CLI). Siguiente: review de T2/T3.
+- 2026-12-23 Review T2/T3 (review-agent): T2 sin bugs (nits: comparación exacta de entradas del índice, índice vacío sin cabecera, normaliza CRLF). T3 bug: en Windows `--nombre ...`/`app.`/`app ` se recortan y `...` resolvía a la propia --ruta. Fix: rechazar punto/espacio final; rojo 3 failed → `python -m pytest -q` 27 passed. Diferido (nit): nombres reservados de Windows (`CON`, `NUL`) y `<>"|?*` fallan con error del SO sin crear nada fuera. Risk: item 1.

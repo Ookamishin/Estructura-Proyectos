@@ -110,8 +110,12 @@ def build_odd(docs_root: Path) -> None:
 
 
 def nombre_valido(nombre: str) -> bool:
-    """Un solo componente de ruta: evita que --nombre escape de --ruta (p. ej. '../x')."""
-    return bool(nombre.strip()) and nombre not in (".", "..") and not any(c in nombre for c in "/\\:")
+    """Un solo componente de ruta: evita que --nombre escape de --ruta (p. ej. '../x').
+
+    Sin punto ni espacio final: Windows los recorta, y '...' se resolvería a la propia --ruta.
+    """
+    return (bool(nombre.strip()) and nombre == nombre.rstrip(". ")
+            and not any(c in nombre for c in "/\\:"))
 
 
 def parse_args() -> argparse.Namespace:
@@ -127,7 +131,7 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--sin-sdd", action="store_true", help="obsoleto: quita SDD (equivale a --metodologia odd/ninguna)")
     args = p.parse_args()
     if not nombre_valido(args.nombre):
-        p.error("--nombre debe ser un nombre de carpeta, sin rutas ni '/', '\\' o ':' (usa --ruta para el destino).")
+        p.error("--nombre debe ser un nombre de carpeta, sin rutas, sin '/', '\\' o ':' ni punto o espacio final (usa --ruta para el destino).")
     if not (args.backend or args.frontend or args.fullstack):
         p.error("indica --backend, --frontend o --fullstack.")
     if args.fullstack and (args.backend or args.frontend):
