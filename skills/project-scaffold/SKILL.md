@@ -52,7 +52,7 @@ Si el proyecto usa SDD (existe `Documentacion/specs/`): cuando el usuario pida u
 1. Si no existe `Documentacion/specs/constitucion.md`, propón completarla primero.
 2. Crea la feature con el script (no a mano); toma el siguiente número libre, copia las plantillas del proyecto (o las de `templates/sdd/`) y actualiza `Documentacion/README.md`. Si ya existe una spec o tarea con el mismo nombre, falla: continúa la existente o, si de verdad es otra, usa `--force`:
    ```
-   python3 scripts/nueva_spec.py --nombre "<nombre de la feature>" [--ruta <raíz del proyecto>] [--autor <nombre>]
+   python3 scripts/nueva_spec.py --nombre "<nombre de la feature>" [--ruta <raíz del proyecto>] [--autor <nombre>] [--force]
    ```
 3. Escribe `spec.md` (qué y por qué, sin tecnología). Marca dudas con `[POR ACLARAR: …]` y pregúntalas al usuario; no las resuelvas por tu cuenta.
 4. Con la spec aprobada por el usuario (estado `Aprobada`), escribe `plan.md` (verificando la constitución) y luego `tareas.md`.
@@ -70,9 +70,9 @@ Cambios triviales (typos, estilo, bugs de una línea) no requieren spec.
 
 ## Organic Driven Development (ODD)
 Si el proyecto usa ODD (existe `Documentacion/odd/`), sigue `references/odd.md` (copiada como `Documentacion/odd/README.md`):
-1. Clasifica el trabajo con el test de recuperación: small (implementa y commit, sin registro) o sustancial (contrato/API, permisos, datos, irreversible, release, seguridad; ante la duda, sustancial).
-2. Sustancial: crea el registro con `python3 scripts/nueva_tarea.py --nombre "<tarea>" [--ruta <raíz>] [--autor <nombre>]` y llena Specs, Tasks (cada una con su check) y Verificación.
-3. Un commit por unidad citando `S1/T1` y el check ejecutado; anota en Log y cierra con evidencia.
+1. Clasifica el trabajo con el test de recuperación: small (implementa y commit, sin registro) o sustancial (falla el test o cae en un disparador duro: 1 contrato público/API, 2 autenticación, permisos o seguridad, 3 datos persistidos o esquema, 4 operación irreversible, 5 release; ante la duda, sustancial).
+2. Sustancial: crea el registro con `python3 scripts/nueva_tarea.py --nombre "<tarea>" [--ruta <raíz>] [--autor <nombre>] [--force]` (falla si ya hay una spec o tarea con ese nombre: continúa la existente) y llena Specs, Tasks (cada una con su check) y Verificación.
+3. Un commit por unidad citando `S1/T1`, el check ejecutado y la línea de riesgo (`Risk: item N (motivo)` o `Risk: none`); anota en Log y cierra con evidencia. Con `Risk: item N`, revisa el commit en el momento.
 
 Comando de Claude Code: `/odd-tarea`.
 
