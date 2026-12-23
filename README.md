@@ -43,7 +43,7 @@ python3 skills/project-scaffold/scripts/scaffold.py --nombre mi-app --fullstack 
 ```
 
 - Un solo tipo: la estructura queda en la raíz. Ambos: `backend/` y `frontend/`. `--fullstack`: un solo proyecto (no se combina con los anteriores).
-- `--force` permite usar una carpeta no vacía.
+- `--force` permite usar una carpeta no vacía; no sobrescribe archivos existentes (constitución, guías, plantillas) y solo añade al índice lo que falte.
 - `--metodologia sdd|odd|ambas|ninguna` (por defecto `sdd`) elige qué se crea: `Documentacion/specs` (SDD) y/o `Documentacion/odd` (ODD). `--sin-sdd` queda como alias obsoleto.
 
 ## Documentacion

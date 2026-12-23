@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.5.1] - 2026-12-23
+### Fixed
+- `scaffold.py --force` ya no sobrescribe archivos existentes (constitución, guías, plantillas, propuestas) y fusiona `Documentacion/README.md` añadiendo solo las entradas que falten, sin perder la lista de features.
+- `scaffold.py` rechaza un `--nombre` con rutas (`/`, `\`, `:`), vacío, `.`/`..` o con punto o espacio final, que podía crear el proyecto fuera de `--ruta` o directamente en ella.
+
+### Added
+- Tests con pytest de `scaffold.py`, `nueva_spec.py`, `nueva_tarea.py` y `validar_spec.py`, y CI de GitHub Actions (Linux y Windows, Python 3.9 y 3.12).
+
 ## [0.5.0] - 2026-11-12
 ### Added
 - Organic Driven Development (ODD) como alternativa a SDD: guía `references/odd.md`, plantilla `templates/odd/tarea.md` y `nueva_tarea.py` (registros `Documentacion/odd/tasks/NNN-slug.md`).
