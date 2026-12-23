@@ -57,15 +57,17 @@ def test_fullstack_deja_propuesta_en_documentacion(run, tmp_path: Path):
 
 def test_fullstack_no_se_combina_con_backend(run):
     r = run(
-        "scaffold.py", "--nombre", "x", "--fullstack", "java-web", "--backend", "java"
+        "scaffold.py", "--nombre", "x", "--fullstack", "java-web", "--backend", "java",
+        "--metodologia", "sdd",
     )
     assert r.returncode != 0
+    assert "--fullstack no se combina" in r.stderr
 
 
 def test_carpeta_no_vacia_sin_force_falla(run, tmp_path: Path):
     (tmp_path / "ocupada").mkdir()
     (tmp_path / "ocupada" / "algo.txt").write_text("x", encoding="utf-8")
-    r = run("scaffold.py", "--nombre", "ocupada", "--backend", "java")
+    r = run("scaffold.py", "--nombre", "ocupada", "--backend", "java", "--metodologia", "sdd")
     assert r.returncode != 0
     assert "--force" in r.stdout + r.stderr
 
@@ -143,3 +145,65 @@ def test_nombre_con_espacios_y_acentos_se_acepta(run, tmp_path: Path):
     r = run("scaffold.py", "--nombre", "Mi App Ñandú", "--frontend", "vue", "--metodologia", "ninguna")
     assert r.returncode == 0, r.stderr
     assert (tmp_path / "Mi App Ñandú" / "Documentacion").is_dir()
+
+
+# --- 0.6.0 S1: la metodología la elige siempre el usuario ---------------------
+
+
+def test_sin_metodologia_falla_sin_crear_nada(run, tmp_path: Path):
+    r = run("scaffold.py", "--nombre", "p", "--backend", "java")
+    assert r.returncode != 0
+    assert "--metodologia" in r.stderr
+    assert not (tmp_path / "p").exists()
+
+
+def test_sin_sdd_obsoleto_sigue_equivaliendo_a_ninguna(run, tmp_path: Path):
+    r = run("scaffold.py", "--nombre", "p", "--backend", "java", "--sin-sdd")
+    assert r.returncode == 0, r.stderr
+    docs = tmp_path / "p" / "Documentacion"
+    assert not (docs / "specs").exists() and not (docs / "odd").exists()
+
+
+# --- 0.6.0 S3: nombres con acentos y ñ se transliteran -----------------------
+
+
+def test_paquete_java_translitera_acentos(run, tmp_path: Path):
+    r = run("scaffold.py", "--nombre", "Mi App Ñandú", "--backend", "java", "--metodologia", "ninguna")
+    assert r.returncode == 0, r.stderr
+    assert (tmp_path / "Mi App Ñandú" / "src" / "main" / "java" / "com" / "empresa" / "miappnandu").is_dir()
+
+
+def test_proyecto_dotnet_translitera_acentos(run, tmp_path: Path):
+    r = run("scaffold.py", "--nombre", "gestión-año", "--fullstack", "dotnet-web", "--metodologia", "ninguna")
+    assert r.returncode == 0, r.stderr
+    assert (tmp_path / "gestión-año" / "src" / "GestionAno.Web").is_dir()
+
+
+def test_nombre_sin_letras_latinas_se_rechaza(run, tmp_path: Path):
+    r = run("scaffold.py", "--nombre", "日本", "--backend", "java", "--metodologia", "ninguna")
+    assert r.returncode != 0
+    assert "--nombre" in r.stderr
+    assert list(tmp_path.iterdir()) == []
+
+
+# --- 0.6.0 S5: nits de la review de 0.5.1 -------------------------------------
+
+
+@pytest.mark.parametrize("nombre", ["CON", "nul", "Com1", "LPT9", "aux.txt", "a<b", "a>b", 'a"b', "a|b", "a?b", "a*b"])
+def test_nombre_reservado_o_invalido_en_windows_se_rechaza(run, tmp_path: Path, nombre: str):
+    r = run("scaffold.py", "--nombre", nombre, "--backend", "java", "--metodologia", "ninguna")
+    assert r.returncode != 0
+    assert "--nombre" in r.stderr
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_force_no_duplica_entradas_del_indice_con_espacios(run, tmp_path: Path):
+    run("scaffold.py", "--nombre", "p", "--backend", "java", "--metodologia", "sdd")
+    indice = tmp_path / "p" / "Documentacion" / "README.md"
+    texto = indice.read_text(encoding="utf-8").replace(
+        "- [Backend (java)](backend/estructura-java.md)", "- [Backend (java)](backend/estructura-java.md)   "
+    )
+    indice.write_text(texto, encoding="utf-8")
+    r = run("scaffold.py", "--nombre", "p", "--backend", "java", "--metodologia", "sdd", "--force")
+    assert r.returncode == 0, r.stderr
+    assert indice.read_text(encoding="utf-8").count("[Backend (java)]") == 1

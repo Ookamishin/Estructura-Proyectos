@@ -38,13 +38,13 @@ Alternativas:
 Pide: «crea un proyecto `mi-api` con backend .NET y frontend Angular en ~/proyectos». La skill pregunta lo que falte. Directo:
 
 ```
-python3 skills/project-scaffold/scripts/scaffold.py --nombre mi-api --backend dotnet --frontend angular --ruta ~/proyectos
-python3 skills/project-scaffold/scripts/scaffold.py --nombre mi-app --fullstack java-web
+python3 skills/project-scaffold/scripts/scaffold.py --nombre mi-api --backend dotnet --frontend angular --metodologia sdd --ruta ~/proyectos
+python3 skills/project-scaffold/scripts/scaffold.py --nombre mi-app --fullstack java-web --metodologia odd
 ```
 
 - Un solo tipo: la estructura queda en la raíz. Ambos: `backend/` y `frontend/`. `--fullstack`: un solo proyecto (no se combina con los anteriores).
 - `--force` permite usar una carpeta no vacía; no sobrescribe archivos existentes (constitución, guías, plantillas) y solo añade al índice lo que falte.
-- `--metodologia sdd|odd|ambas|ninguna` (por defecto `sdd`) elige qué se crea: `Documentacion/specs` (SDD) y/o `Documentacion/odd` (ODD). `--sin-sdd` queda como alias obsoleto.
+- `--metodologia sdd|odd|ambas|ninguna` (obligatorio, sin valor por defecto) elige qué se crea: `Documentacion/specs` (SDD) y/o `Documentacion/odd` (ODD). `--sin-sdd` queda como alias obsoleto.
 
 ## Documentacion
 Cada proyecto incluye `Documentacion/backend` y/o `Documentacion/frontend`, con la propuesta `estructura-<stack>.md` y subcarpetas (arquitectura, api, decisiones, guías…). Toda documentación generada se guarda ahí. Detalle en `skills/project-scaffold/references/documentacion.md`.
@@ -63,7 +63,7 @@ Scripts (cualquier herramienta, Python 3.9+):
 python3 skills/project-scaffold/scripts/nueva_spec.py --nombre "login de usuarios" --ruta ~/proyectos/mi-api
 python3 skills/project-scaffold/scripts/validar_spec.py ~/proyectos/mi-api/Documentacion/specs/001-login-de-usuarios --fase plan
 ```
-- `nueva_spec.py`: crea `specs/NNN-nombre/` con el siguiente número, copia las plantillas (las del proyecto si existen) y registra la feature en `Documentacion/README.md`.
+- `nueva_spec.py`: crea `specs/NNN-nombre/` con el siguiente número, copia las plantillas (las del proyecto si existen) y registra la feature en `Documentacion/README.md`. Si ya hay una spec o tarea con ese nombre falla; `--force` crea otra igualmente (igual en `nueva_tarea.py`).
 - `validar_spec.py`: revisa una feature o todas las del proyecto; con `--fase spec|plan|tareas|implementar` exige lo necesario para avanzar. Sale con código 1 si hay errores.
 
 ### Comandos SDD (solo Claude Code)

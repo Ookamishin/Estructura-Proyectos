@@ -56,3 +56,41 @@ def test_validar_spec_plantilla_sin_completar_falla(run, proyecto: Path):
     r = run("validar_spec.py", str(proyecto), "--fase", "plan")
     assert r.returncode == 1
     assert "debe estar 'Aprobada'" in r.stdout
+
+
+# --- 0.6.0 S2: no crear duplicados por error ----------------------------------
+
+
+def test_nueva_spec_repetida_falla_sin_crear_nada(run, proyecto: Path):
+    run("nueva_spec.py", "--nombre", "login", "--ruta", str(proyecto))
+    r = run("nueva_spec.py", "--nombre", "Login", "--ruta", str(proyecto))
+    assert r.returncode != 0
+    assert "001-login" in r.stderr and "--force" in r.stderr
+    specs = proyecto / "Documentacion" / "specs"
+    assert sorted(d.name for d in specs.glob("[0-9][0-9][0-9]-*")) == ["001-login"]
+
+
+def test_nueva_tarea_con_nombre_de_spec_existente_falla(run, proyecto: Path):
+    run("nueva_spec.py", "--nombre", "migrar sesiones", "--ruta", str(proyecto))
+    r = run("nueva_tarea.py", "--nombre", "migrar sesiones", "--ruta", str(proyecto))
+    assert r.returncode != 0
+    assert "001-migrar-sesiones" in r.stderr
+    assert list((proyecto / "Documentacion" / "odd" / "tasks").glob("*.md")) == []
+
+
+@pytest.mark.parametrize("script", ["nueva_spec.py", "nueva_tarea.py"])
+def test_force_permite_repetir_nombre(run, proyecto: Path, script: str):
+    assert run(script, "--nombre", "x", "--ruta", str(proyecto)).returncode == 0
+    r = run(script, "--nombre", "x", "--ruta", str(proyecto), "--force")
+    assert r.returncode == 0, r.stderr
+    assert "002-x" in r.stdout
+
+
+def test_duplicado_no_crea_carpetas_vacias(run, tmp_path: Path):
+    """Proyecto solo ODD: una spec con el nombre de una tarea falla sin crear specs/."""
+    run("scaffold.py", "--nombre", "q", "--backend", "node", "--metodologia", "odd")
+    proyecto = tmp_path / "q"
+    run("nueva_tarea.py", "--nombre", "x", "--ruta", str(proyecto))
+    r = run("nueva_spec.py", "--nombre", "x", "--ruta", str(proyecto))
+    assert r.returncode != 0
+    assert not (proyecto / "Documentacion" / "specs").exists()

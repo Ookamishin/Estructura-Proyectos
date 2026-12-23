@@ -2,7 +2,7 @@
 """Crea un proyecto con estructura estandarizada y carpeta Documentacion.
 
 Multiplataforma (Windows, Linux, macOS); solo usa la biblioteca estándar.
-Ejemplo: python3 scaffold.py --nombre mi-api --backend java --frontend angular --ruta ~/proyectos
+Ejemplo: python3 scaffold.py --nombre mi-api --backend java --frontend angular --metodologia sdd --ruta ~/proyectos
 """
 import argparse
 import re
@@ -11,7 +11,7 @@ import sys
 from datetime import date
 from pathlib import Path
 
-SKILL_ROOT = Path(__file__).resolve().parent.parent
+from _comun import SKILL_ROOT, ascii_fold
 
 BACKENDS = ("java", "python", "node", "dotnet")
 FRONTENDS = ("angular", "vue", "react")
@@ -26,6 +26,9 @@ SDD_DIR = SKILL_ROOT / "templates" / "sdd"
 SDD_TEMPLATES = ("spec.md", "plan.md", "tareas.md")
 ODD_DIR = SKILL_ROOT / "templates" / "odd"
 METODOLOGIAS = ("sdd", "odd", "ambas", "ninguna")
+# Inválidos en nombres de carpeta en algún sistema soportado (Windows es el más restrictivo).
+CARACTERES_PROHIBIDOS = set('/\\:<>"|?*') | {chr(i) for i in range(32)}
+RESERVADOS_WINDOWS = {"CON", "PRN", "AUX", "NUL", *(f"COM{i}" for i in range(1, 10)), *(f"LPT{i}" for i in range(1, 10))}
 
 
 def new_dir(path: Path, keep: bool = False) -> None:
@@ -51,7 +54,8 @@ def write_index(index: Path, cabecera: list[str], entradas: list[str]) -> None:
         index.write_text("\n".join(cabecera + entradas) + "\n", encoding="utf-8")
         return
     lineas = index.read_text(encoding="utf-8").splitlines()
-    nuevas = [e for e in entradas if e not in lineas]
+    presentes = {ln.strip() for ln in lineas}
+    nuevas = [e for e in entradas if e.strip() not in presentes]
     if not nuevas:
         return
     pos = next((i for i, ln in enumerate(lineas) if ln.startswith("## ")), len(lineas))
@@ -62,7 +66,7 @@ def write_index(index: Path, cabecera: list[str], entradas: list[str]) -> None:
 
 
 def pascal_case(nombre: str) -> str:
-    return "".join(p[:1].upper() + p[1:] for p in re.split(r"[^A-Za-z0-9]+", nombre) if p)
+    return "".join(p[:1].upper() + p[1:] for p in re.split(r"[^A-Za-z0-9]+", ascii_fold(nombre)) if p)
 
 
 def read_dirs(stack: str, slug: str, pascal: str) -> list[str]:
@@ -113,9 +117,11 @@ def nombre_valido(nombre: str) -> bool:
     """Un solo componente de ruta: evita que --nombre escape de --ruta (p. ej. '../x').
 
     Sin punto ni espacio final: Windows los recorta, y '...' se resolvería a la propia --ruta.
+    Sin caracteres prohibidos ni nombres reservados de Windows (CON, NUL, COM1, 'aux.txt'…).
     """
     return (bool(nombre.strip()) and nombre == nombre.rstrip(". ")
-            and not any(c in nombre for c in "/\\:"))
+            and not CARACTERES_PROHIBIDOS & set(nombre)
+            and nombre.split(".")[0].strip().upper() not in RESERVADOS_WINDOWS)
 
 
 def parse_args() -> argparse.Namespace:
@@ -126,18 +132,24 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--fullstack", choices=FULLSTACKS, help="un solo proyecto; no se combina con --backend/--frontend")
     p.add_argument("--ruta", default=".", help="directorio destino (por defecto, el actual)")
     p.add_argument("--force", action="store_true", help="permite usar una carpeta destino no vacía (no sobrescribe archivos existentes)")
-    p.add_argument("--metodologia", choices=METODOLOGIAS, default="sdd",
-                   help="flujo de trabajo: sdd (specs), odd (tareas ligeras), ambas o ninguna (por defecto, sdd)")
+    p.add_argument("--metodologia", choices=METODOLOGIAS,
+                   help="obligatorio: sdd (specs), odd (tareas ligeras), ambas o ninguna; la elige el usuario")
     p.add_argument("--sin-sdd", action="store_true", help="obsoleto: quita SDD (equivale a --metodologia odd/ninguna)")
     args = p.parse_args()
     if not nombre_valido(args.nombre):
-        p.error("--nombre debe ser un nombre de carpeta, sin rutas, sin '/', '\\' o ':' ni punto o espacio final (usa --ruta para el destino).")
+        p.error('--nombre debe ser un nombre de carpeta: sin rutas ni caracteres /\\:<>"|?*, sin punto o '
+                'espacio final y no reservado en Windows (CON, NUL, COM1...). Usa --ruta para el destino.')
+    if not re.search(r"[A-Za-z0-9]", ascii_fold(args.nombre)):
+        p.error("--nombre debe contener letras o números latinos (se usan para paquetes y namespaces).")
     if not (args.backend or args.frontend or args.fullstack):
         p.error("indica --backend, --frontend o --fullstack.")
     if args.fullstack and (args.backend or args.frontend):
         p.error("--fullstack no se combina con --backend ni --frontend.")
     if args.sin_sdd:
-        args.metodologia = {"sdd": "ninguna", "ambas": "odd"}.get(args.metodologia, args.metodologia)
+        metodologia = args.metodologia or "sdd"
+        args.metodologia = {"sdd": "ninguna", "ambas": "odd"}.get(metodologia, metodologia)
+    elif args.metodologia is None:
+        p.error("indica --metodologia sdd|odd|ambas|ninguna (la elige el usuario; no hay valor por defecto).")
     return args
 
 
@@ -147,7 +159,7 @@ def main() -> None:
     if root.exists() and any(root.iterdir()) and not args.force:
         sys.exit(f"Error: la carpeta '{root}' ya existe y no está vacía. Usa --force para continuar.")
 
-    slug = re.sub(r"[^a-z0-9]", "", args.nombre.lower())
+    slug = re.sub(r"[^a-z0-9]", "", ascii_fold(args.nombre).lower())
     pascal = pascal_case(args.nombre)
     docs_root = root / "Documentacion"
     new_dir(docs_root)
