@@ -1,7 +1,7 @@
 {
   "name": "estructura-proyectos",
   "version": "0.6.0",
-  "description": "Crea proyectos estandarizados (backend: Java, Python, Node, .NET; frontend: Angular, Vue, React) con estructura de directorios consistente carpeta Documentacion y specs de Spec-Driven Development (SDD).",
+  "description": "Crea proyectos estandarizados (backend: Java, Python, Node, .NET; frontend: Angular, Vue, React; fullstack) con estructura de directorios consistente, carpeta Documentacion y metodología a elegir: Spec-Driven Development (SDD), Organic Driven Development (ODD), ambas o ninguna.",
   "author": { "name": "Edgar López Martínez" },
-  "keywords": ["scaffold", "estructura", "angular", "vue", "react", "java", "python", "node", "dotnet", "sdd", "spec-driven-development"]
+  "keywords": ["scaffold", "estructura", "angular", "vue", "react", "java", "python", "node", "dotnet", "fullstack", "sdd", "spec-driven-development", "odd", "organic-driven-development"]
 }

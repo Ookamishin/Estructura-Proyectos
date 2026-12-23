@@ -72,7 +72,7 @@ python3 skills/project-scaffold/scripts/validar_spec.py ~/proyectos/mi-api/Docum
 > **Nota:** estos comandos usan el formato de Claude Code (Markdown con frontmatter y `$ARGUMENTS`). Para usarlos con otra IA hay que adaptarlos a su formato: Gemini CLI usa archivos `.toml` en `commands/` con `prompt` y `{{args}}`; OpenCode y Codex CLI usan `.md` en su propia carpeta de comandos/prompts. Verifica el formato en la documentación de cada herramienta. Sin comandos, cualquier IA puede seguir el mismo flujo pidiéndolo en lenguaje natural, ya que la skill y los scripts son comunes.
 
 ## Organic Driven Development (ODD)
-Alternativa ligera a SDD, elegible por proyecto (`--metodologia odd` o `ambas`). Crea `Documentacion/odd/` con la guía (`README.md`), `_plantillas/tarea.md` y `tasks/`. Solo el trabajo **sustancial** (contrato/API, permisos, datos, irreversible, release, seguridad, o que falla el test de recuperación) genera un registro `tasks/NNN-slug.md` con Specs / Tasks / Verificación / Log; lo small se implementa y se commitea sin documentos. Guía fuente: `skills/project-scaffold/references/odd.md`.
+Alternativa ligera a SDD, elegible por proyecto (`--metodologia odd` o `ambas`). Crea `Documentacion/odd/` con la guía (`README.md`), `_plantillas/tarea.md` y `tasks/`. Solo el trabajo **sustancial** (falla el test de recuperación o cae en un disparador duro: 1 contrato/API, 2 autenticación, permisos o seguridad, 3 datos o esquema, 4 irreversible, 5 release) genera un registro `tasks/NNN-slug.md` con Specs / Tasks / Verificación / Log; lo small se implementa y se commitea sin documentos. Guía fuente: `skills/project-scaffold/references/odd.md`.
 
 ```
 python3 skills/project-scaffold/scripts/nueva_tarea.py --nombre "migrar sesiones" --ruta ~/proyectos/mi-api
