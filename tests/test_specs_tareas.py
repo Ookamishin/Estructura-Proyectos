@@ -84,3 +84,13 @@ def test_force_permite_repetir_nombre(run, proyecto: Path, script: str):
     r = run(script, "--nombre", "x", "--ruta", str(proyecto), "--force")
     assert r.returncode == 0, r.stderr
     assert "002-x" in r.stdout
+
+
+def test_duplicado_no_crea_carpetas_vacias(run, tmp_path: Path):
+    """Proyecto solo ODD: una spec con el nombre de una tarea falla sin crear specs/."""
+    run("scaffold.py", "--nombre", "q", "--backend", "node", "--metodologia", "odd")
+    proyecto = tmp_path / "q"
+    run("nueva_tarea.py", "--nombre", "x", "--ruta", str(proyecto))
+    r = run("nueva_spec.py", "--nombre", "x", "--ruta", str(proyecto))
+    assert r.returncode != 0
+    assert not (proyecto / "Documentacion" / "specs").exists()

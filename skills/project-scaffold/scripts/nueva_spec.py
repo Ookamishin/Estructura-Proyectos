@@ -49,11 +49,11 @@ def main() -> None:
     slug = slugify(args.nombre)
     if not slug:
         sys.exit("Error: el nombre debe contener letras o números.")
-    specs.mkdir(exist_ok=True)
-
     previa = existente(docs_root, slug)
     if previa and not args.force:
         sys.exit(f"Error: ya existe '{previa}' con ese nombre. Continúala o usa --force para crear otra.")
+    specs.mkdir(exist_ok=True)
+
     numero = next_number(docs_root)
     carpeta = f"{numero}-{slug}"
     destino = specs / carpeta

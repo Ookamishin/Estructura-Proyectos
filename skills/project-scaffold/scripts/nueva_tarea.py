@@ -27,12 +27,12 @@ def main() -> None:
     slug = slugify(args.nombre)
     if not slug:
         sys.exit("Error: el nombre debe contener letras o números.")
-    tasks = docs / "odd" / "tasks"
-    tasks.mkdir(parents=True, exist_ok=True)
-
     previa = existente(docs, slug)
     if previa and not args.force:
         sys.exit(f"Error: ya existe '{previa}' con ese nombre. Continúala o usa --force para crear otra.")
+    tasks = docs / "odd" / "tasks"
+    tasks.mkdir(parents=True, exist_ok=True)
+
     numero = next_number(docs)
     propia = docs / "odd" / "_plantillas" / "tarea.md"
     plantilla = propia if propia.exists() else SKILL_ROOT / "templates" / "odd" / "tarea.md"
