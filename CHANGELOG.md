@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.8.0] - 2026-12-23
+### Changed
+- **Incompatible:** Python mínimo 3.11 (antes 3.9, sin soporte desde octubre de 2025; 3.10 terminó en octubre de 2026). La CI vuelve a `ubuntu-latest` y prueba 3.11 y 3.15 en Linux y Windows.
+
 ## [0.7.0] - 2026-12-23
 ### Added
 - `install.py --dry-run`: muestra qué instalaría, reemplazaría o eliminaría sin escribir nada; al reinstalar avisa antes de reemplazar la copia existente.
