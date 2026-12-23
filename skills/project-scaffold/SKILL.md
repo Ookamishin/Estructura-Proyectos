@@ -24,7 +24,7 @@ La lista de directorios de cada stack está en `structures/<stack>.dirs` (una ru
    - **Nombre** y **ruta destino** (si no los dio, propón el directorio actual como opción por defecto).
 
    Pregunta la hace la sesión principal, no un subagente (no puede preguntar). Si delegas, pásale ya las respuestas.
-2. Ejecuta el script (Python 3.9+, sin dependencias; Windows, Linux y macOS). Las rutas son relativas a la carpeta de esta skill:
+2. Ejecuta el script (Python 3.11+, sin dependencias; Windows, Linux y macOS). Las rutas son relativas a la carpeta de esta skill:
    ```
    python3 scripts/scaffold.py --nombre <nombre> --metodologia sdd|odd|ambas|ninguna [--backend java|python|node|dotnet] [--frontend angular|vue|react] [--fullstack java-web|dotnet-web|python-web|node-web] [--ruta <destino>]
    ```
