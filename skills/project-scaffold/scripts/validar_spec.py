@@ -6,6 +6,7 @@ Ejemplos:
   python3 validar_spec.py Documentacion/specs/001-login --fase plan
   python3 validar_spec.py ~/proyectos/mi-api          # todas las features del proyecto
 Fases: spec (solo la spec), plan (spec aprobada y lista para planear), tareas (plan listo), implementar (tareas listas).
+Sin --fase, los problemas de una spec en borrador se informan como avisos.
 Código de salida 1 si hay errores.
 """
 from __future__ import annotations
@@ -127,6 +128,10 @@ def validar_feature(carpeta: Path, fase: str | None) -> Reporte:
         rep.errores.append("falta spec.md")
         return rep
     reqs, aprobada = validar_spec(spec, fase, rep)
+    if fase is None and not aprobada:
+        # Sin fase, un borrador en curso no es un fallo: sus problemas se informan como avisos.
+        rep.avisos[:0] = [f"(borrador) {e}" for e in rep.errores]
+        rep.errores.clear()
     if fase is None:
         # Sin fase: una spec en borrador aún no tiene plan ni tareas que revisar (solo plantillas).
         nivel = len(FASES) if aprobada else 0

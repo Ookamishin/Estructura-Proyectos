@@ -94,3 +94,22 @@ def test_duplicado_no_crea_carpetas_vacias(run, tmp_path: Path):
     r = run("nueva_spec.py", "--nombre", "x", "--ruta", str(proyecto))
     assert r.returncode != 0
     assert not (proyecto / "Documentacion" / "specs").exists()
+
+
+# --- 0.7.0 S4: specs en borrador sin --fase dan avisos, no errores ------------
+
+
+def test_validar_sin_fase_borrador_solo_avisa(run, proyecto: Path):
+    run("nueva_spec.py", "--nombre", "login", "--ruta", str(proyecto))
+    r = run("validar_spec.py", str(proyecto))
+    assert r.returncode == 0, r.stdout
+    assert "[ERROR]" not in r.stdout
+    assert "[AVISO] (borrador) spec.md: H2 sin criterio" in r.stdout
+    assert "Resultado: 0 errores" in r.stdout
+
+
+def test_validar_con_fase_spec_borrador_sigue_fallando(run, proyecto: Path):
+    run("nueva_spec.py", "--nombre", "login", "--ruta", str(proyecto))
+    r = run("validar_spec.py", str(proyecto), "--fase", "spec")
+    assert r.returncode == 1
+    assert "[ERROR] spec.md: H2 sin criterio" in r.stdout
