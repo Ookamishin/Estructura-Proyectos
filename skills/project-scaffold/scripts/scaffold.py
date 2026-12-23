@@ -11,7 +11,7 @@ import sys
 from datetime import date
 from pathlib import Path
 
-SKILL_ROOT = Path(__file__).resolve().parent.parent
+from _comun import SKILL_ROOT, ascii_fold
 
 BACKENDS = ("java", "python", "node", "dotnet")
 FRONTENDS = ("angular", "vue", "react")
@@ -62,7 +62,7 @@ def write_index(index: Path, cabecera: list[str], entradas: list[str]) -> None:
 
 
 def pascal_case(nombre: str) -> str:
-    return "".join(p[:1].upper() + p[1:] for p in re.split(r"[^A-Za-z0-9]+", nombre) if p)
+    return "".join(p[:1].upper() + p[1:] for p in re.split(r"[^A-Za-z0-9]+", ascii_fold(nombre)) if p)
 
 
 def read_dirs(stack: str, slug: str, pascal: str) -> list[str]:
@@ -132,6 +132,8 @@ def parse_args() -> argparse.Namespace:
     args = p.parse_args()
     if not nombre_valido(args.nombre):
         p.error("--nombre debe ser un nombre de carpeta, sin rutas, sin '/', '\\' o ':' ni punto o espacio final (usa --ruta para el destino).")
+    if not re.search(r"[A-Za-z0-9]", ascii_fold(args.nombre)):
+        p.error("--nombre debe contener letras o números latinos (se usan para paquetes y namespaces).")
     if not (args.backend or args.frontend or args.fullstack):
         p.error("indica --backend, --frontend o --fullstack.")
     if args.fullstack and (args.backend or args.frontend):
@@ -150,7 +152,7 @@ def main() -> None:
     if root.exists() and any(root.iterdir()) and not args.force:
         sys.exit(f"Error: la carpeta '{root}' ya existe y no está vacía. Usa --force para continuar.")
 
-    slug = re.sub(r"[^a-z0-9]", "", args.nombre.lower())
+    slug = re.sub(r"[^a-z0-9]", "", ascii_fold(args.nombre).lower())
     pascal = pascal_case(args.nombre)
     docs_root = root / "Documentacion"
     new_dir(docs_root)

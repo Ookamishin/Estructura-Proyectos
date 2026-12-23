@@ -162,3 +162,25 @@ def test_sin_sdd_obsoleto_sigue_equivaliendo_a_ninguna(run, tmp_path: Path):
     assert r.returncode == 0, r.stderr
     docs = tmp_path / "p" / "Documentacion"
     assert not (docs / "specs").exists() and not (docs / "odd").exists()
+
+
+# --- 0.6.0 S3: nombres con acentos y ñ se transliteran -----------------------
+
+
+def test_paquete_java_translitera_acentos(run, tmp_path: Path):
+    r = run("scaffold.py", "--nombre", "Mi App Ñandú", "--backend", "java", "--metodologia", "ninguna")
+    assert r.returncode == 0, r.stderr
+    assert (tmp_path / "Mi App Ñandú" / "src" / "main" / "java" / "com" / "empresa" / "miappnandu").is_dir()
+
+
+def test_proyecto_dotnet_translitera_acentos(run, tmp_path: Path):
+    r = run("scaffold.py", "--nombre", "gestión-año", "--fullstack", "dotnet-web", "--metodologia", "ninguna")
+    assert r.returncode == 0, r.stderr
+    assert (tmp_path / "gestión-año" / "src" / "GestionAno.Web").is_dir()
+
+
+def test_nombre_sin_letras_latinas_se_rechaza(run, tmp_path: Path):
+    r = run("scaffold.py", "--nombre", "日本", "--backend", "java", "--metodologia", "ninguna")
+    assert r.returncode != 0
+    assert "--nombre" in r.stderr
+    assert list(tmp_path.iterdir()) == []
