@@ -58,7 +58,7 @@ Si el proyecto usa SDD (existe `Documentacion/specs/`): cuando el usuario pida u
 4. Con la spec aprobada por el usuario (estado `Aprobada`), escribe `plan.md` (verificando la constitución) y luego `tareas.md`.
 5. Implementa tarea por tarea, pruebas primero, marcando `[x]`; al terminar, pon la spec en estado `Implementada`.
 
-Antes de pasar de fase, valida y corrige los errores que reporte (código de salida 1 si hay errores):
+Antes de pasar de fase, valida con `--fase` y corrige los errores que reporte (código de salida 1 si hay errores; sin `--fase`, una spec en borrador solo genera avisos):
 ```
 python3 scripts/validar_spec.py <carpeta de la feature | raíz del proyecto> [--fase spec|plan|tareas|implementar]
 ```

@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.7.0] - 2026-12-23
+### Added
+- `install.py --dry-run`: muestra qué instalaría, reemplazaría o eliminaría sin escribir nada; al reinstalar avisa antes de reemplazar la copia existente.
+- Tests de coherencia: cada stack tiene estructura y propuesta, cada carpeta de `structures/<stack>.dirs` aparece en `proposals/<stack>.md`, y la versión coincide en `plugin.json`, `gemini-extension.json` y CHANGELOG.
+
+### Changed
+- `validar_spec.py` sin `--fase`: los problemas de una spec en `Borrador` se informan como avisos (código 0); con `--fase` no cambia.
+- Guía ODD (`references/odd.md`) y plantilla de tarea alineadas: disparadores numerados, línea `Risk:`, secciones Objetivo y Alcance. Metadatos del plugin con SDD/ODD y fullstack.
+
+### Fixed
+- `proposals/dotnet-web.md` omitía 8 carpetas que sí crea la estructura (`Views/Shared`, `wwwroot/css|js|images`, `Persistence/Configurations|Migrations`…).
+
 ## [0.6.0] - 2026-12-23
 ### Changed
 - **Incompatible:** `scaffold.py` exige `--metodologia sdd|odd|ambas|ninguna`; ya no crea SDD por defecto. `--sin-sdd` (obsoleto) sigue equivaliendo a `ninguna`.

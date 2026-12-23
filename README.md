@@ -17,7 +17,10 @@ python3 install.py                                  # todas las herramientas, gl
 python3 install.py --tool claude opencode           # solo algunas
 python3 install.py --scope project                  # en el proyecto actual
 python3 install.py --uninstall
+python3 install.py --dry-run                        # muestra lo que haría, sin escribir ni borrar
 ```
+
+Reinstalar reemplaza la copia instalada (avisa antes; se pierden los cambios hechos en ella).
 
 | Herramienta | Carpeta de destino (usuario / proyecto) |
 |---|---|
@@ -64,7 +67,7 @@ python3 skills/project-scaffold/scripts/nueva_spec.py --nombre "login de usuario
 python3 skills/project-scaffold/scripts/validar_spec.py ~/proyectos/mi-api/Documentacion/specs/001-login-de-usuarios --fase plan
 ```
 - `nueva_spec.py`: crea `specs/NNN-nombre/` con el siguiente número, copia las plantillas (las del proyecto si existen) y registra la feature en `Documentacion/README.md`. Si ya hay una spec o tarea con ese nombre falla; `--force` crea otra igualmente (igual en `nueva_tarea.py`).
-- `validar_spec.py`: revisa una feature o todas las del proyecto; con `--fase spec|plan|tareas|implementar` exige lo necesario para avanzar. Sale con código 1 si hay errores.
+- `validar_spec.py`: revisa una feature o todas las del proyecto; con `--fase spec|plan|tareas|implementar` exige lo necesario para avanzar. Sale con código 1 si hay errores; sin `--fase`, los problemas de una spec en borrador son avisos.
 
 ### Comandos SDD (solo Claude Code)
 `commands/` contiene `/sdd-especificar`, `/sdd-aclarar`, `/sdd-planear`, `/sdd-tareas`, `/sdd-implementar` y `/sdd-validar`. Se cargan con el plugin (como `/estructura-proyectos:sdd-…`) o con `python3 install.py --tool claude` (en `~/.claude/commands`).

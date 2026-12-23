@@ -1,6 +1,6 @@
 {
   "name": "estructura-proyectos",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Crea proyectos estandarizados (backend, frontend, fullstack) con carpeta Documentacion y metodología SDD, ODD, ambas o ninguna.",
   "contextFileName": "GEMINI.md"
 }
