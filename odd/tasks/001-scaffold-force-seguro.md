@@ -1,0 +1,27 @@
+# 001: scaffold --force seguro, validación de nombre y tests/CI
+
+Estado: En curso · Fecha: 2026-12-23 · Autor: Edgar López Martínez
+
+## Objetivo
+`scaffold.py --force` (recomendado para añadir metodología a un proyecto existente) no debe destruir trabajo del usuario; `--nombre` no debe escapar de `--ruta`; los scripts quedan cubiertos por tests y CI.
+
+## Alcance
+- Dentro: `scaffold.py`, `tests/`, `.github/workflows/`.
+- Fuera: duplicados de `nueva_spec.py`, slug con acentos, default de `--metodologia` (puntos 4–6 del análisis).
+
+## Specs
+- S1: Con `--force`, ningún archivo existente se sobrescribe (constitución, guías, plantillas, propuestas); el índice `Documentacion/README.md` conserva su contenido y solo gana las entradas que falten.
+- S2: `--nombre` con separadores de ruta (`/`, `\`) o igual a `.`/`..` se rechaza con error y sin crear nada.
+- S3: Hay tests automáticos de los scripts y un workflow de CI que los corre en Linux y Windows (Python 3.9 y 3.12).
+
+## Tasks
+- [x] T1 (S3): tests base de `scaffold.py`, `nueva_spec.py`, `nueva_tarea.py`, `validar_spec.py` + workflow CI — Check: `python -m pytest -q`
+- [ ] T2 (S1): `--force` no sobrescribe y fusiona el índice — Check: `python -m pytest -q tests/test_scaffold.py` (rojo observado antes)
+- [ ] T3 (S2): validación de `--nombre` — Check: `python -m pytest -q tests/test_scaffold.py` (rojo observado antes)
+
+## Verificación
+`python -m pytest -q`
+
+## Log
+- 2026-12-23 Creada. Repositorio canónico: origin (edgarlmtz), replicado en ookamishin; main integró origin/main (merge sin cambio de contenido). Siguiente paso: T1.
+- 2026-12-23 T1: 13 tests (scaffold, nueva_spec, nueva_tarea, validar_spec) + CI ubuntu/windows × 3.9/3.12. `python -m pytest -q` → 13 passed (local 3.12; 3.9 solo en CI). Risk: none. Siguiente: T2.
