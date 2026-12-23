@@ -19,7 +19,7 @@ Coherencia de los scripts de la skill: el usuario elige siempre la metodología,
 ## Tasks
 - [x] T1 (S4): extraer `_comun.py` — Check: `python -m pytest -q` (sin cambios de comportamiento)
 - [x] T2 (S1): `--metodologia` obligatorio + docs — Check: `python -m pytest -q` (rojo observado antes)
-- [ ] T3 (S2): rechazo de duplicados con `--force` — Check: `python -m pytest -q` (rojo observado antes)
+- [x] T3 (S2): rechazo de duplicados con `--force` — Check: `python -m pytest -q` (rojo observado antes)
 - [ ] T4 (S3): transliteración en slug y PascalCase — Check: `python -m pytest -q` (rojo observado antes)
 - [ ] T5 (S5): nits de la review de 0.5.1 — Check: `python -m pytest -q` (rojo observado antes)
 - [ ] T6: CHANGELOG y versión 0.6.0 — Check: `python -m pytest -q`
@@ -31,3 +31,4 @@ Coherencia de los scripts de la skill: el usuario elige siempre la metodología,
 - 2026-12-23 Creada. Usuario aprobó `--metodologia` obligatorio (cambio incompatible → 0.6.0). Siguiente: T1.
 - 2026-12-23 T1: `_comun.py` (ascii_fold, slugify, next_number(docs), fill_template); nueva_spec/nueva_tarea lo importan. `python -m pytest -q` 27 passed. Risk: none. Siguiente: T2.
 - 2026-12-23 T2: rojo observado (1 failed: sin --metodologia creaba SDD). `--metodologia` sin default; `--sin-sdd` solo → ninguna. Docs (SKILL.md, README, docstring) sin 'por defecto sdd'; ejemplo de SKILL.md:29 con --metodologia y --fullstack. `python -m pytest -q` 29 passed. Risk: item 1 (CLI incompatible). Siguiente: T3.
+- 2026-12-23 T3: rojo observado (4 failed: duplicados creados en silencio). `existente()` en _comun.py; nueva_spec/nueva_tarea fallan sin crear nada salvo `--force`. `python -m pytest -q` 33 passed. Risk: item 1 (CLI). Siguiente: T4.

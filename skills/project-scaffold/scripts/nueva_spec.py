@@ -11,7 +11,7 @@ import shutil
 import sys
 from pathlib import Path
 
-from _comun import SKILL_ROOT, fill_template, next_number, slugify
+from _comun import SKILL_ROOT, existente, fill_template, next_number, slugify
 
 TEMPLATES = ("spec.md", "plan.md", "tareas.md")
 INDEX_HEADING = "## Features (SDD)"
@@ -39,6 +39,7 @@ def main() -> None:
     p.add_argument("--nombre", required=True, help="nombre de la feature (p. ej. \"login de usuarios\")")
     p.add_argument("--ruta", default=".", help="raíz del proyecto (por defecto, el directorio actual)")
     p.add_argument("--autor", help="autor de los documentos")
+    p.add_argument("--force", action="store_true", help="crea la feature aunque ya exista otra con el mismo nombre")
     args = p.parse_args()
 
     docs_root = Path(args.ruta).expanduser().resolve() / "Documentacion"
@@ -50,6 +51,9 @@ def main() -> None:
         sys.exit("Error: el nombre debe contener letras o números.")
     specs.mkdir(exist_ok=True)
 
+    previa = existente(docs_root, slug)
+    if previa and not args.force:
+        sys.exit(f"Error: ya existe '{previa}' con ese nombre. Continúala o usa --force para crear otra.")
     numero = next_number(docs_root)
     carpeta = f"{numero}-{slug}"
     destino = specs / carpeta

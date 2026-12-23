@@ -63,7 +63,7 @@ Scripts (cualquier herramienta, Python 3.9+):
 python3 skills/project-scaffold/scripts/nueva_spec.py --nombre "login de usuarios" --ruta ~/proyectos/mi-api
 python3 skills/project-scaffold/scripts/validar_spec.py ~/proyectos/mi-api/Documentacion/specs/001-login-de-usuarios --fase plan
 ```
-- `nueva_spec.py`: crea `specs/NNN-nombre/` con el siguiente número, copia las plantillas (las del proyecto si existen) y registra la feature en `Documentacion/README.md`.
+- `nueva_spec.py`: crea `specs/NNN-nombre/` con el siguiente número, copia las plantillas (las del proyecto si existen) y registra la feature en `Documentacion/README.md`. Si ya hay una spec o tarea con ese nombre falla; `--force` crea otra igualmente (igual en `nueva_tarea.py`).
 - `validar_spec.py`: revisa una feature o todas las del proyecto; con `--fase spec|plan|tareas|implementar` exige lo necesario para avanzar. Sale con código 1 si hay errores.
 
 ### Comandos SDD (solo Claude Code)

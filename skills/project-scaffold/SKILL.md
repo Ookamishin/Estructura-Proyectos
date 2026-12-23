@@ -50,7 +50,7 @@ Nunca dejes documentos sueltos en la raíz del proyecto (salvo `README.md` y `CH
 ## Spec-Driven Development (SDD)
 Si el proyecto usa SDD (existe `Documentacion/specs/`): cuando el usuario pida una feature o cambio de comportamiento en un proyecto, sigue `references/sdd.md` (copiada en el proyecto como `Documentacion/specs/README.md`):
 1. Si no existe `Documentacion/specs/constitucion.md`, propón completarla primero.
-2. Crea la feature con el script (no a mano); toma el siguiente número libre, copia las plantillas del proyecto (o las de `templates/sdd/`) y actualiza `Documentacion/README.md`:
+2. Crea la feature con el script (no a mano); toma el siguiente número libre, copia las plantillas del proyecto (o las de `templates/sdd/`) y actualiza `Documentacion/README.md`. Si ya existe una spec o tarea con el mismo nombre, falla: continúa la existente o, si de verdad es otra, usa `--force`:
    ```
    python3 scripts/nueva_spec.py --nombre "<nombre de la feature>" [--ruta <raíz del proyecto>] [--autor <nombre>]
    ```

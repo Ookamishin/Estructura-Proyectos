@@ -36,6 +36,18 @@ def next_number(docs: Path) -> str:
     return f"{max(numeros, default=0) + 1:03d}"
 
 
+def existente(docs: Path, slug: str) -> str | None:
+    """Ruta (relativa a Documentacion) de una spec o tarea con el mismo slug, si la hay."""
+    for c in carpetas_numeradas(docs):
+        if not c.is_dir():
+            continue
+        for e in sorted(c.iterdir()):
+            nombre = e.stem if e.is_file() else e.name
+            if NUM.match(nombre) and nombre[4:] == slug:
+                return e.relative_to(docs).as_posix()
+    return None
+
+
 def fill_template(
     texto: str, numero: str, marcador: str, nombre: str, autor: str | None
 ) -> str:
