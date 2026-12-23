@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.6.0] - 2026-12-23
+### Changed
+- **Incompatible:** `scaffold.py` exige `--metodologia sdd|odd|ambas|ninguna`; ya no crea SDD por defecto. `--sin-sdd` (obsoleto) sigue equivaliendo a `ninguna`.
+- `nueva_spec.py` y `nueva_tarea.py` fallan si ya existe una spec o tarea con el mismo nombre (en `specs/` u `odd/tasks/`); `--force` crea otra igualmente.
+- `slugify`, numeración compartida y llenado de plantillas pasan a `scripts/_comun.py`.
+
+### Fixed
+- `{{nombre}}` y `{{Nombre}}` transliteran acentos y `ñ` (`Mi App Ñandú` → `miappnandu` / `MiAppNandu`); un nombre sin letras latinas se rechaza.
+- `--nombre` rechaza `<>"|?*`, caracteres de control y nombres reservados de Windows (`CON`, `NUL`, `COM1`…).
+- `--force` no duplica entradas del índice que solo difieren en espacios.
+
 ## [0.5.1] - 2026-12-23
 ### Fixed
 - `scaffold.py --force` ya no sobrescribe archivos existentes (constitución, guías, plantillas, propuestas) y fusiona `Documentacion/README.md` añadiendo solo las entradas que falten, sin perder la lista de features.

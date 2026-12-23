@@ -7,30 +7,14 @@ Ejemplo: python3 nueva_spec.py --nombre "login de usuarios" --ruta ~/proyectos/m
 from __future__ import annotations
 
 import argparse
-import re
 import shutil
 import sys
-import unicodedata
-from datetime import date
 from pathlib import Path
 
-SKILL_ROOT = Path(__file__).resolve().parent.parent
+from _comun import SKILL_ROOT, existente, fill_template, next_number, slugify
+
 TEMPLATES = ("spec.md", "plan.md", "tareas.md")
-FEATURE_DIR = re.compile(r"^(\d{3})-")
 INDEX_HEADING = "## Features (SDD)"
-
-
-def slugify(texto: str) -> str:
-    ascii_text = unicodedata.normalize("NFKD", texto).encode("ascii", "ignore").decode()
-    return re.sub(r"[^a-z0-9]+", "-", ascii_text.lower()).strip("-")
-
-
-def next_number(specs: Path) -> str:
-    """Numeración compartida con las tareas ODD (odd/tasks/NNN-*.md)."""
-    tasks = specs.parent / "odd" / "tasks"
-    numeros = [int(m.group(1)) for d in specs.iterdir() if d.is_dir() and (m := FEATURE_DIR.match(d.name))]
-    numeros += [int(m.group(1)) for t in (tasks.iterdir() if tasks.is_dir() else []) if (m := FEATURE_DIR.match(t.name))]
-    return f"{max(numeros, default=0) + 1:03d}"
 
 
 def template_dir(specs: Path) -> Path:
@@ -39,13 +23,6 @@ def template_dir(specs: Path) -> Path:
     if all((propias / t).exists() for t in TEMPLATES):
         return propias
     return SKILL_ROOT / "templates" / "sdd"
-
-
-def fill(texto: str, numero: str, nombre: str, autor: str | None) -> str:
-    texto = (texto.replace("NNN", numero)
-                  .replace("<nombre de la feature>", nombre)
-                  .replace("<AAAA-MM-DD>", date.today().isoformat()))
-    return texto.replace("Autor: <nombre>", f"Autor: {autor}") if autor else texto
 
 
 def update_index(docs_root: Path, carpeta: str, numero: str, nombre: str) -> None:
@@ -62,6 +39,7 @@ def main() -> None:
     p.add_argument("--nombre", required=True, help="nombre de la feature (p. ej. \"login de usuarios\")")
     p.add_argument("--ruta", default=".", help="raíz del proyecto (por defecto, el directorio actual)")
     p.add_argument("--autor", help="autor de los documentos")
+    p.add_argument("--force", action="store_true", help="crea la feature aunque ya exista otra con el mismo nombre")
     args = p.parse_args()
 
     docs_root = Path(args.ruta).expanduser().resolve() / "Documentacion"
@@ -71,16 +49,19 @@ def main() -> None:
     slug = slugify(args.nombre)
     if not slug:
         sys.exit("Error: el nombre debe contener letras o números.")
+    previa = existente(docs_root, slug)
+    if previa and not args.force:
+        sys.exit(f"Error: ya existe '{previa}' con ese nombre. Continúala o usa --force para crear otra.")
     specs.mkdir(exist_ok=True)
 
-    numero = next_number(specs)
+    numero = next_number(docs_root)
     carpeta = f"{numero}-{slug}"
     destino = specs / carpeta
     destino.mkdir()
     origen = template_dir(specs)
     for name in TEMPLATES:
         texto = (origen / name).read_text(encoding="utf-8")
-        (destino / name).write_text(fill(texto, numero, args.nombre, args.autor), encoding="utf-8")
+        (destino / name).write_text(fill_template(texto, numero, "<nombre de la feature>", args.nombre, args.autor), encoding="utf-8")
     if not (specs / "README.md").exists():
         shutil.copyfile(SKILL_ROOT / "references" / "sdd.md", specs / "README.md")
 
