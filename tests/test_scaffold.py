@@ -123,3 +123,23 @@ def test_force_fusiona_indice_sin_perder_features(run, proyecto_sdd: Path):
     assert texto.count("[Specs (SDD)]") == 1
     # La entrada nueva queda en el bloque inicial, antes de las secciones.
     assert texto.index("[Tareas (ODD)]") < texto.index("## Features (SDD)")
+
+
+# --- S2: --nombre no puede escapar de --ruta ---------------------------------
+
+
+@pytest.mark.parametrize("nombre", ["../fuera", "..\\fuera", "a/b", "a\\b", "C:fuera", "..", ".", "  "])
+def test_nombre_con_ruta_se_rechaza(run, tmp_path: Path, nombre: str):
+    destino = tmp_path / "dentro"
+    destino.mkdir()
+    r = run("scaffold.py", "--nombre", nombre, "--frontend", "react", "--ruta", str(destino), "--force")
+    assert r.returncode != 0
+    assert "--nombre" in r.stderr
+    assert list(destino.iterdir()) == []
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["dentro"]
+
+
+def test_nombre_con_espacios_y_acentos_se_acepta(run, tmp_path: Path):
+    r = run("scaffold.py", "--nombre", "Mi App Ñandú", "--frontend", "vue", "--metodologia", "ninguna")
+    assert r.returncode == 0, r.stderr
+    assert (tmp_path / "Mi App Ñandú" / "Documentacion").is_dir()

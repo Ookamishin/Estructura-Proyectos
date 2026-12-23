@@ -109,6 +109,11 @@ def build_odd(docs_root: Path) -> None:
     copy_new(ODD_DIR / "tarea.md", odd / "_plantillas" / "tarea.md")
 
 
+def nombre_valido(nombre: str) -> bool:
+    """Un solo componente de ruta: evita que --nombre escape de --ruta (p. ej. '../x')."""
+    return bool(nombre.strip()) and nombre not in (".", "..") and not any(c in nombre for c in "/\\:")
+
+
 def parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--nombre", required=True, help="nombre del proyecto")
@@ -121,6 +126,8 @@ def parse_args() -> argparse.Namespace:
                    help="flujo de trabajo: sdd (specs), odd (tareas ligeras), ambas o ninguna (por defecto, sdd)")
     p.add_argument("--sin-sdd", action="store_true", help="obsoleto: quita SDD (equivale a --metodologia odd/ninguna)")
     args = p.parse_args()
+    if not nombre_valido(args.nombre):
+        p.error("--nombre debe ser un nombre de carpeta, sin rutas ni '/', '\\' o ':' (usa --ruta para el destino).")
     if not (args.backend or args.frontend or args.fullstack):
         p.error("indica --backend, --frontend o --fullstack.")
     if args.fullstack and (args.backend or args.frontend):

@@ -11,13 +11,13 @@ Estado: En curso · Fecha: 2026-12-23 · Autor: Edgar López Martínez
 
 ## Specs
 - S1: Con `--force`, ningún archivo existente se sobrescribe (constitución, guías, plantillas, propuestas); el índice `Documentacion/README.md` conserva su contenido y solo gana las entradas que falten.
-- S2: `--nombre` con separadores de ruta (`/`, `\`) o igual a `.`/`..` se rechaza con error y sin crear nada.
+- S2: `--nombre` con separadores de ruta (`/`, `\`, `:`), vacío o igual a `.`/`..` se rechaza con error y sin crear nada.
 - S3: Hay tests automáticos de los scripts y un workflow de CI que los corre en Linux y Windows (Python 3.9 y 3.12).
 
 ## Tasks
 - [x] T1 (S3): tests base de `scaffold.py`, `nueva_spec.py`, `nueva_tarea.py`, `validar_spec.py` + workflow CI — Check: `python -m pytest -q`
 - [x] T2 (S1): `--force` no sobrescribe y fusiona el índice — Check: `python -m pytest -q tests/test_scaffold.py` (rojo observado antes)
-- [ ] T3 (S2): validación de `--nombre` — Check: `python -m pytest -q tests/test_scaffold.py` (rojo observado antes)
+- [x] T3 (S2): validación de `--nombre` — Check: `python -m pytest -q tests/test_scaffold.py` (rojo observado antes)
 
 ## Verificación
 `python -m pytest -q`
@@ -26,3 +26,4 @@ Estado: En curso · Fecha: 2026-12-23 · Autor: Edgar López Martínez
 - 2026-12-23 Creada. Repositorio canónico: origin (edgarlmtz), replicado en ookamishin; main integró origin/main (merge sin cambio de contenido). Siguiente paso: T1.
 - 2026-12-23 T1: 13 tests (scaffold, nueva_spec, nueva_tarea, validar_spec) + CI ubuntu/windows × 3.9/3.12. `python -m pytest -q` → 13 passed (local 3.12; 3.9 solo en CI). Risk: none. Siguiente: T2.
 - 2026-12-23 T2: rojo observado (2 failed: constitución/guías/plantillas pisadas, índice reescrito sin `## Features (SDD)`). `copy_new`/`write_new`/`write_index` en scaffold.py → `python -m pytest -q` 15 passed. Risk: item 1 (comportamiento de la CLI `--force`). Siguiente: T3.
+- 2026-12-23 T3: rojo observado (7 failed: `../fuera` creaba fuera de --ruta). `nombre_valido` en scaffold.py rechaza `/`, `\`, `:`, vacío, `.` y `..` → `python -m pytest -q` 24 passed. Risk: item 1 (validación nueva de la CLI). Siguiente: review de T2/T3.
