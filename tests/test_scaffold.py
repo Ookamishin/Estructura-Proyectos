@@ -79,3 +79,47 @@ def test_cada_backend_tiene_estructura_y_propuesta(run, tmp_path: Path, stack: s
     assert (
         tmp_path / "p" / "Documentacion" / "backend" / f"estructura-{stack}.md"
     ).is_file()
+
+
+# --- S1: --force no destruye el trabajo del usuario --------------------------
+
+
+@pytest.fixture
+def proyecto_sdd(run, tmp_path: Path) -> Path:
+    r = run("scaffold.py", "--nombre", "p", "--backend", "java", "--metodologia", "sdd")
+    assert r.returncode == 0, r.stderr
+    return tmp_path / "p"
+
+
+def test_force_conserva_archivos_editados(run, proyecto_sdd: Path):
+    docs = proyecto_sdd / "Documentacion"
+    editados = [
+        docs / "specs" / "constitucion.md",
+        docs / "specs" / "README.md",
+        docs / "specs" / "_plantillas" / "spec.md",
+        docs / "backend" / "estructura-java.md",
+    ]
+    for f in editados:
+        f.write_text("EDITADO POR EL USUARIO\n", encoding="utf-8")
+
+    r = run("scaffold.py", "--nombre", "p", "--backend", "java", "--metodologia", "ambas", "--force")
+    assert r.returncode == 0, r.stderr
+    for f in editados:
+        assert f.read_text(encoding="utf-8") == "EDITADO POR EL USUARIO\n", f
+    assert (docs / "odd" / "README.md").is_file()
+
+
+def test_force_fusiona_indice_sin_perder_features(run, proyecto_sdd: Path):
+    run("nueva_spec.py", "--nombre", "login", "--ruta", str(proyecto_sdd))
+    indice = proyecto_sdd / "Documentacion" / "README.md"
+    indice.write_text(indice.read_text(encoding="utf-8") + "\nNota del usuario.\n", encoding="utf-8")
+
+    r = run("scaffold.py", "--nombre", "p", "--backend", "java", "--metodologia", "ambas", "--force")
+    assert r.returncode == 0, r.stderr
+    texto = indice.read_text(encoding="utf-8")
+    assert "- [001 login](specs/001-login/spec.md)" in texto
+    assert "Nota del usuario." in texto
+    assert "[Tareas (ODD)](odd/README.md)" in texto
+    assert texto.count("[Specs (SDD)]") == 1
+    # La entrada nueva queda en el bloque inicial, antes de las secciones.
+    assert texto.index("[Tareas (ODD)]") < texto.index("## Features (SDD)")

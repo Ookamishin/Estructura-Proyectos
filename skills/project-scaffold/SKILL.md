@@ -32,7 +32,7 @@ La lista de directorios de cada stack está en `structures/<stack>.dirs` (una ru
    - Solo un tipo: la estructura queda en la raíz del proyecto.
    - Ambos: `backend/` y `frontend/` bajo la raíz.
    - `--fullstack java-web|dotnet-web|python-web|node-web`: un solo proyecto en la raíz; no se combina con `--backend`/`--frontend`. La documentación se crea en ambas carpetas y la propuesta queda en `Documentacion/estructura-<stack>.md`.
-   - `--force` permite usar una carpeta destino no vacía.
+   - `--force` permite usar una carpeta destino no vacía: no sobrescribe archivos existentes y al índice `Documentacion/README.md` solo le añade las entradas que falten.
    - `--metodologia sdd|odd|ambas|ninguna` (por defecto `sdd`): crea `Documentacion/specs` (SDD) y/o `Documentacion/odd` (ODD). `--sin-sdd` es un alias obsoleto.
 3. El script crea los directorios (con `.gitkeep`), copia la propuesta del stack a `Documentacion/<tipo>/estructura-<stack>.md`, crea según la metodología `Documentacion/specs/` (guía SDD, `constitucion.md`, `_plantillas/`) y/o `Documentacion/odd/` (guía ODD, `_plantillas/tarea.md`, `tasks/`) y genera `Documentacion/README.md` como índice.
 4. Si el usuario quiere cambiar la estructura de un stack, edita `structures/<stack>.dirs` y `proposals/<stack>.md` juntos (deben coincidir).

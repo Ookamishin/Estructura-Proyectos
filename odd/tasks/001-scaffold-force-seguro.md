@@ -16,7 +16,7 @@ Estado: En curso · Fecha: 2026-12-23 · Autor: Edgar López Martínez
 
 ## Tasks
 - [x] T1 (S3): tests base de `scaffold.py`, `nueva_spec.py`, `nueva_tarea.py`, `validar_spec.py` + workflow CI — Check: `python -m pytest -q`
-- [ ] T2 (S1): `--force` no sobrescribe y fusiona el índice — Check: `python -m pytest -q tests/test_scaffold.py` (rojo observado antes)
+- [x] T2 (S1): `--force` no sobrescribe y fusiona el índice — Check: `python -m pytest -q tests/test_scaffold.py` (rojo observado antes)
 - [ ] T3 (S2): validación de `--nombre` — Check: `python -m pytest -q tests/test_scaffold.py` (rojo observado antes)
 
 ## Verificación
@@ -25,3 +25,4 @@ Estado: En curso · Fecha: 2026-12-23 · Autor: Edgar López Martínez
 ## Log
 - 2026-12-23 Creada. Repositorio canónico: origin (edgarlmtz), replicado en ookamishin; main integró origin/main (merge sin cambio de contenido). Siguiente paso: T1.
 - 2026-12-23 T1: 13 tests (scaffold, nueva_spec, nueva_tarea, validar_spec) + CI ubuntu/windows × 3.9/3.12. `python -m pytest -q` → 13 passed (local 3.12; 3.9 solo en CI). Risk: none. Siguiente: T2.
+- 2026-12-23 T2: rojo observado (2 failed: constitución/guías/plantillas pisadas, índice reescrito sin `## Features (SDD)`). `copy_new`/`write_new`/`write_index` en scaffold.py → `python -m pytest -q` 15 passed. Risk: item 1 (comportamiento de la CLI `--force`). Siguiente: T3.

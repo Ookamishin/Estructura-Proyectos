@@ -34,6 +34,33 @@ def new_dir(path: Path, keep: bool = False) -> None:
         (path / ".gitkeep").touch()
 
 
+def copy_new(src: Path, dst: Path) -> None:
+    """Copia solo si el destino no existe: con --force no se pisa el trabajo del usuario."""
+    if not dst.exists():
+        shutil.copyfile(src, dst)
+
+
+def write_new(dst: Path, texto: str) -> None:
+    if not dst.exists():
+        dst.write_text(texto, encoding="utf-8")
+
+
+def write_index(index: Path, cabecera: list[str], entradas: list[str]) -> None:
+    """Crea el índice o, si ya existe, añade solo las entradas que falten antes de la primera sección."""
+    if not index.exists():
+        index.write_text("\n".join(cabecera + entradas) + "\n", encoding="utf-8")
+        return
+    lineas = index.read_text(encoding="utf-8").splitlines()
+    nuevas = [e for e in entradas if e not in lineas]
+    if not nuevas:
+        return
+    pos = next((i for i, ln in enumerate(lineas) if ln.startswith("## ")), len(lineas))
+    while pos > 0 and not lineas[pos - 1].strip():
+        pos -= 1
+    lineas[pos:pos] = nuevas
+    index.write_text("\n".join(lineas) + "\n", encoding="utf-8")
+
+
 def pascal_case(nombre: str) -> str:
     return "".join(p[:1].upper() + p[1:] for p in re.split(r"[^A-Za-z0-9]+", nombre) if p)
 
@@ -57,7 +84,7 @@ def build_layer(stack: str, tipo: str, base: Path, docs_root: Path, slug: str, p
             new_dir(docs_root / t / sub, keep=True)
 
     prop_dir = docs_root if tipo == "fullstack" else docs_root / tipo
-    shutil.copyfile(SKILL_ROOT / "proposals" / f"{stack}.md", prop_dir / f"estructura-{stack}.md")
+    copy_new(SKILL_ROOT / "proposals" / f"{stack}.md", prop_dir / f"estructura-{stack}.md")
 
 
 def build_specs(docs_root: Path, nombre: str) -> None:
@@ -65,12 +92,12 @@ def build_specs(docs_root: Path, nombre: str) -> None:
     specs = docs_root / "specs"
     plantillas = specs / "_plantillas"
     new_dir(plantillas)
-    shutil.copyfile(SKILL_ROOT / "references" / "sdd.md", specs / "README.md")
+    copy_new(SKILL_ROOT / "references" / "sdd.md", specs / "README.md")
     for name in SDD_TEMPLATES:
-        shutil.copyfile(SDD_DIR / name, plantillas / name)
+        copy_new(SDD_DIR / name, plantillas / name)
     constitucion = (SDD_DIR / "constitucion.md").read_text(encoding="utf-8")
     constitucion = constitucion.replace("{{proyecto}}", nombre).replace("{{fecha}}", date.today().isoformat())
-    (specs / "constitucion.md").write_text(constitucion, encoding="utf-8")
+    write_new(specs / "constitucion.md", constitucion)
 
 
 def build_odd(docs_root: Path) -> None:
@@ -78,8 +105,8 @@ def build_odd(docs_root: Path) -> None:
     odd = docs_root / "odd"
     new_dir(odd / "_plantillas")
     new_dir(odd / "tasks", keep=True)
-    shutil.copyfile(SKILL_ROOT / "references" / "odd.md", odd / "README.md")
-    shutil.copyfile(ODD_DIR / "tarea.md", odd / "_plantillas" / "tarea.md")
+    copy_new(SKILL_ROOT / "references" / "odd.md", odd / "README.md")
+    copy_new(ODD_DIR / "tarea.md", odd / "_plantillas" / "tarea.md")
 
 
 def parse_args() -> argparse.Namespace:
@@ -89,7 +116,7 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--frontend", choices=FRONTENDS)
     p.add_argument("--fullstack", choices=FULLSTACKS, help="un solo proyecto; no se combina con --backend/--frontend")
     p.add_argument("--ruta", default=".", help="directorio destino (por defecto, el actual)")
-    p.add_argument("--force", action="store_true", help="permite usar una carpeta destino no vacía")
+    p.add_argument("--force", action="store_true", help="permite usar una carpeta destino no vacía (no sobrescribe archivos existentes)")
     p.add_argument("--metodologia", choices=METODOLOGIAS, default="sdd",
                    help="flujo de trabajo: sdd (specs), odd (tareas ligeras), ambas o ninguna (por defecto, sdd)")
     p.add_argument("--sin-sdd", action="store_true", help="obsoleto: quita SDD (equivale a --metodologia odd/ninguna)")
@@ -115,7 +142,8 @@ def main() -> None:
     new_dir(docs_root)
 
     both = bool(args.backend and args.frontend)
-    index = [f"# Documentacion de {args.nombre}", "", f"Creado: {date.today().isoformat()}", ""]
+    cabecera = [f"# Documentacion de {args.nombre}", "", f"Creado: {date.today().isoformat()}", ""]
+    index: list[str] = []
 
     if args.backend:
         build_layer(args.backend, "backend", root / "backend" if both else root, docs_root, slug, pascal)
@@ -134,7 +162,7 @@ def main() -> None:
         build_odd(docs_root)
         index.append("- [Tareas (ODD)](odd/README.md): registros en `odd/tasks/`, plantilla en `odd/_plantillas/`")
 
-    (docs_root / "README.md").write_text("\n".join(index) + "\n", encoding="utf-8")
+    write_index(docs_root / "README.md", cabecera, index)
     print(f"Proyecto creado en: {root}")
 
 
