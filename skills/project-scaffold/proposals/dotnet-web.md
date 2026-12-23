@@ -4,10 +4,16 @@ Un proyecto web con vistas y API, más capas de apoyo. Para Blazor, sustituye `V
 
 ```
 src/
-├── <Proyecto>.Web/          # Controllers, Api, Views, ViewModels, Middleware, wwwroot
+├── <Proyecto>.Web/
+│   ├── Controllers/  Api/      # MVC y endpoints JSON
+│   ├── Views/ (Shared/, Home/) # layouts/parciales y vistas por controlador
+│   ├── ViewModels/  Middleware/  Extensions/
+│   └── wwwroot/ (css/, js/, images/)
 ├── <Proyecto>.Application/  # DTOs, Interfaces, Services, Validators
 ├── <Proyecto>.Domain/       # Entities, Enums, Exceptions
-└── <Proyecto>.Infrastructure/  # Persistence, Repositories
+└── <Proyecto>.Infrastructure/
+    ├── Persistence/ (Configurations/, Migrations/)  # EF Core
+    └── Repositories/
 tests/ (UnitTests, IntegrationTests)
 docker/  scripts/
 ```

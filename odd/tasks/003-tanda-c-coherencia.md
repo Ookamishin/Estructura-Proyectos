@@ -1,0 +1,29 @@
+# 003: tanda C — tests de coherencia, install.py --dry-run y validar_spec en borrador
+
+Estado: En curso · Fecha: 2026-12-23 · Autor: Edgar López Martínez
+
+## Objetivo
+Detectar automáticamente incoherencias entre estructuras, propuestas y versiones; que `install.py` no borre una instalación sin avisar y permita simular; y que `validar_spec.py` no trate como fallo una spec que aún es borrador cuando no se pide fase.
+
+## Alcance
+- Dentro: `tests/`, `proposals/dotnet-web.md` (si el test lo exige), `install.py`, `validar_spec.py`, docs de ambos scripts, CHANGELOG/versión.
+- Fuera: nuevas estructuras o stacks.
+
+## Specs
+- S1: Cada stack de `scaffold.py` tiene `structures/<stack>.dirs` y `proposals/<stack>.md`, sin huérfanos, y cada nombre de carpeta de los `.dirs` (salvo `{{…}}`) aparece en su propuesta.
+- S2: La versión de `plugin.json`, `gemini-extension.json` y la primera entrada de `CHANGELOG.md` coinciden.
+- S3: `install.py --dry-run` informa qué instalaría, reemplazaría o eliminaría sin escribir nada; sin `--dry-run`, avisa antes de reemplazar una instalación existente.
+- S4: `validar_spec.py` sin `--fase` informa como avisos (no errores, código 0) los problemas de una spec en `Borrador`; con `--fase` el comportamiento no cambia.
+
+## Tasks
+- [x] T1 (S1, S2): tests de coherencia + completar `proposals/dotnet-web.md` — Check: `python -m pytest -q` (rojo observado antes en dotnet-web)
+- [ ] T2 (S3): `install.py --dry-run` y aviso de reemplazo — Check: `python -m pytest -q` (rojo observado antes)
+- [ ] T3 (S4): avisos para specs en borrador sin `--fase` — Check: `python -m pytest -q` (rojo observado antes)
+- [ ] T4: CHANGELOG y versión 0.7.0 — Check: `python -m pytest -q`
+
+## Verificación
+`python -m pytest -q`
+
+## Log
+- 2026-12-23 Creada. Medición previa: 10/11 stacks coherentes; dotnet-web no menciona 8 carpetas (Configurations, Extensions, Home, Migrations, Shared, css, images, js). Siguiente: T1.
+- 2026-12-23 T1: tests/test_coherencia.py (stacks ↔ dirs ↔ propuestas, carpetas en propuesta con límite de palabra, versión en 3 sitios). Rojo observado: dotnet-web (8 carpetas). Árbol de proposals/dotnet-web.md completado → `python -m pytest -q` 62 passed. Risk: none. Siguiente: T2.
