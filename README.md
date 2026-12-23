@@ -17,7 +17,10 @@ python3 install.py                                  # todas las herramientas, gl
 python3 install.py --tool claude opencode           # solo algunas
 python3 install.py --scope project                  # en el proyecto actual
 python3 install.py --uninstall
+python3 install.py --dry-run                        # muestra lo que haría, sin escribir ni borrar
 ```
+
+Reinstalar reemplaza la copia instalada (avisa antes; se pierden los cambios hechos en ella).
 
 | Herramienta | Carpeta de destino (usuario / proyecto) |
 |---|---|

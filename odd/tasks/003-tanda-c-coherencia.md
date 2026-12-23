@@ -17,7 +17,7 @@ Detectar automáticamente incoherencias entre estructuras, propuestas y versione
 
 ## Tasks
 - [x] T1 (S1, S2): tests de coherencia + completar `proposals/dotnet-web.md` — Check: `python -m pytest -q` (rojo observado antes en dotnet-web)
-- [ ] T2 (S3): `install.py --dry-run` y aviso de reemplazo — Check: `python -m pytest -q` (rojo observado antes)
+- [x] T2 (S3): `install.py --dry-run` y aviso de reemplazo — Check: `python -m pytest -q` (rojo observado antes)
 - [ ] T3 (S4): avisos para specs en borrador sin `--fase` — Check: `python -m pytest -q` (rojo observado antes)
 - [ ] T4: CHANGELOG y versión 0.7.0 — Check: `python -m pytest -q`
 
@@ -27,3 +27,4 @@ Detectar automáticamente incoherencias entre estructuras, propuestas y versione
 ## Log
 - 2026-12-23 Creada. Medición previa: 10/11 stacks coherentes; dotnet-web no menciona 8 carpetas (Configurations, Extensions, Home, Migrations, Shared, css, images, js). Siguiente: T1.
 - 2026-12-23 T1: tests/test_coherencia.py (stacks ↔ dirs ↔ propuestas, carpetas en propuesta con límite de palabra, versión en 3 sitios). Rojo observado: dotnet-web (8 carpetas). Árbol de proposals/dotnet-web.md completado → `python -m pytest -q` 62 passed. Risk: none. Siguiente: T2.
+- 2026-12-23 T2: rojo observado (4 failed). install.py: `--dry-run` (instalar/reemplazar/desinstalar sin escribir) y AVISO antes de reemplazar una instalación existente; README. Tests con --scope project en tmp_path (no tocan ~). `python -m pytest -q` 67 passed. Risk: item 1 (CLI de install.py, compatible). Siguiente: T3.
