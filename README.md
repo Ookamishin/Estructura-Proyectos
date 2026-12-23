@@ -9,7 +9,7 @@ Crea proyectos con una estructura de directorios estandarizada y una carpeta `Do
 | Fullstack (un solo proyecto) | `java-web` (Spring+Thymeleaf), `dotnet-web` (MVC/Razor), `python-web` (Django), `node-web` (Next.js) |
 
 ## Requisitos
-Python 3.9 o superior (solo biblioteca estándar). Windows: `python` o `py`; Linux/macOS: `python3`.
+Python 3.11 o superior (solo biblioteca estándar). Windows: `python` o `py`; Linux/macOS: `python3`.
 
 ## Instalación
 ```
@@ -61,7 +61,7 @@ Cada proyecto incluye `Documentacion/specs/` para trabajar con especificaciones 
 
 Pide al agente «especifica la feature de login» y seguirá el flujo. La guía fuente está en `skills/project-scaffold/references/sdd.md`.
 
-Scripts (cualquier herramienta, Python 3.9+):
+Scripts (cualquier herramienta, Python 3.11+):
 ```
 python3 skills/project-scaffold/scripts/nueva_spec.py --nombre "login de usuarios" --ruta ~/proyectos/mi-api
 python3 skills/project-scaffold/scripts/validar_spec.py ~/proyectos/mi-api/Documentacion/specs/001-login-de-usuarios --fase plan
