@@ -184,3 +184,26 @@ def test_nombre_sin_letras_latinas_se_rechaza(run, tmp_path: Path):
     assert r.returncode != 0
     assert "--nombre" in r.stderr
     assert list(tmp_path.iterdir()) == []
+
+
+# --- 0.6.0 S5: nits de la review de 0.5.1 -------------------------------------
+
+
+@pytest.mark.parametrize("nombre", ["CON", "nul", "Com1", "LPT9", "aux.txt", "a<b", "a>b", 'a"b', "a|b", "a?b", "a*b"])
+def test_nombre_reservado_o_invalido_en_windows_se_rechaza(run, tmp_path: Path, nombre: str):
+    r = run("scaffold.py", "--nombre", nombre, "--backend", "java", "--metodologia", "ninguna")
+    assert r.returncode != 0
+    assert "--nombre" in r.stderr
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_force_no_duplica_entradas_del_indice_con_espacios(run, tmp_path: Path):
+    run("scaffold.py", "--nombre", "p", "--backend", "java", "--metodologia", "sdd")
+    indice = tmp_path / "p" / "Documentacion" / "README.md"
+    texto = indice.read_text(encoding="utf-8").replace(
+        "- [Backend (java)](backend/estructura-java.md)", "- [Backend (java)](backend/estructura-java.md)   "
+    )
+    indice.write_text(texto, encoding="utf-8")
+    r = run("scaffold.py", "--nombre", "p", "--backend", "java", "--metodologia", "sdd", "--force")
+    assert r.returncode == 0, r.stderr
+    assert indice.read_text(encoding="utf-8").count("[Backend (java)]") == 1

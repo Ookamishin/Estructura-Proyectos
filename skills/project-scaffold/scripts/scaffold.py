@@ -26,6 +26,9 @@ SDD_DIR = SKILL_ROOT / "templates" / "sdd"
 SDD_TEMPLATES = ("spec.md", "plan.md", "tareas.md")
 ODD_DIR = SKILL_ROOT / "templates" / "odd"
 METODOLOGIAS = ("sdd", "odd", "ambas", "ninguna")
+# Inválidos en nombres de carpeta en algún sistema soportado (Windows es el más restrictivo).
+CARACTERES_PROHIBIDOS = set('/\\:<>"|?*') | {chr(i) for i in range(32)}
+RESERVADOS_WINDOWS = {"CON", "PRN", "AUX", "NUL", *(f"COM{i}" for i in range(1, 10)), *(f"LPT{i}" for i in range(1, 10))}
 
 
 def new_dir(path: Path, keep: bool = False) -> None:
@@ -51,7 +54,8 @@ def write_index(index: Path, cabecera: list[str], entradas: list[str]) -> None:
         index.write_text("\n".join(cabecera + entradas) + "\n", encoding="utf-8")
         return
     lineas = index.read_text(encoding="utf-8").splitlines()
-    nuevas = [e for e in entradas if e not in lineas]
+    presentes = {ln.strip() for ln in lineas}
+    nuevas = [e for e in entradas if e.strip() not in presentes]
     if not nuevas:
         return
     pos = next((i for i, ln in enumerate(lineas) if ln.startswith("## ")), len(lineas))
@@ -113,9 +117,11 @@ def nombre_valido(nombre: str) -> bool:
     """Un solo componente de ruta: evita que --nombre escape de --ruta (p. ej. '../x').
 
     Sin punto ni espacio final: Windows los recorta, y '...' se resolvería a la propia --ruta.
+    Sin caracteres prohibidos ni nombres reservados de Windows (CON, NUL, COM1, 'aux.txt'…).
     """
     return (bool(nombre.strip()) and nombre == nombre.rstrip(". ")
-            and not any(c in nombre for c in "/\\:"))
+            and not CARACTERES_PROHIBIDOS & set(nombre)
+            and nombre.split(".")[0].strip().upper() not in RESERVADOS_WINDOWS)
 
 
 def parse_args() -> argparse.Namespace:
@@ -131,7 +137,8 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--sin-sdd", action="store_true", help="obsoleto: quita SDD (equivale a --metodologia odd/ninguna)")
     args = p.parse_args()
     if not nombre_valido(args.nombre):
-        p.error("--nombre debe ser un nombre de carpeta, sin rutas, sin '/', '\\' o ':' ni punto o espacio final (usa --ruta para el destino).")
+        p.error('--nombre debe ser un nombre de carpeta: sin rutas ni caracteres /\\:<>"|?*, sin punto o '
+                'espacio final y no reservado en Windows (CON, NUL, COM1...). Usa --ruta para el destino.')
     if not re.search(r"[A-Za-z0-9]", ascii_fold(args.nombre)):
         p.error("--nombre debe contener letras o números latinos (se usan para paquetes y namespaces).")
     if not (args.backend or args.frontend or args.fullstack):

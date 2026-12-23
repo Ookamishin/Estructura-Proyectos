@@ -21,7 +21,7 @@ Coherencia de los scripts de la skill: el usuario elige siempre la metodología,
 - [x] T2 (S1): `--metodologia` obligatorio + docs — Check: `python -m pytest -q` (rojo observado antes)
 - [x] T3 (S2): rechazo de duplicados con `--force` — Check: `python -m pytest -q` (rojo observado antes)
 - [x] T4 (S3): transliteración en slug y PascalCase — Check: `python -m pytest -q` (rojo observado antes)
-- [ ] T5 (S5): nits de la review de 0.5.1 — Check: `python -m pytest -q` (rojo observado antes)
+- [x] T5 (S5): nits de la review de 0.5.1 — Check: `python -m pytest -q` (rojo observado antes)
 - [ ] T6: CHANGELOG y versión 0.6.0 — Check: `python -m pytest -q`
 
 ## Verificación
@@ -33,3 +33,4 @@ Coherencia de los scripts de la skill: el usuario elige siempre la metodología,
 - 2026-12-23 T2: rojo observado (1 failed: sin --metodologia creaba SDD). `--metodologia` sin default; `--sin-sdd` solo → ninguna. Docs (SKILL.md, README, docstring) sin 'por defecto sdd'; ejemplo de SKILL.md:29 con --metodologia y --fullstack. `python -m pytest -q` 29 passed. Risk: item 1 (CLI incompatible). Siguiente: T3.
 - 2026-12-23 T3: rojo observado (4 failed: duplicados creados en silencio). `existente()` en _comun.py; nueva_spec/nueva_tarea fallan sin crear nada salvo `--force`. `python -m pytest -q` 33 passed. Risk: item 1 (CLI). Siguiente: T4.
 - 2026-12-23 T4: rojo observado (2 failed: 'Ñandú' → 'and'). slug y pascal_case usan ascii_fold; nombre sin letras latinas ('日本') se rechaza (test añadido junto al fix, sin rojo observado). `python -m pytest -q` 36 passed. Risk: none (solo proyectos nuevos). Siguiente: T5.
+- 2026-12-23 T5: rojo observado (12 failed). write_index compara entradas sin espacios; nombre_valido rechaza `<>"|?*`, caracteres de control y reservados de Windows (también con extensión, p. ej. `aux.txt`). `python -m pytest -q` 48 passed. Risk: item 1 (validación CLI). Siguiente: review de T2–T5 y T6.
