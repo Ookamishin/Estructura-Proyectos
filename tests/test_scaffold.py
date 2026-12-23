@@ -57,15 +57,17 @@ def test_fullstack_deja_propuesta_en_documentacion(run, tmp_path: Path):
 
 def test_fullstack_no_se_combina_con_backend(run):
     r = run(
-        "scaffold.py", "--nombre", "x", "--fullstack", "java-web", "--backend", "java"
+        "scaffold.py", "--nombre", "x", "--fullstack", "java-web", "--backend", "java",
+        "--metodologia", "sdd",
     )
     assert r.returncode != 0
+    assert "--fullstack no se combina" in r.stderr
 
 
 def test_carpeta_no_vacia_sin_force_falla(run, tmp_path: Path):
     (tmp_path / "ocupada").mkdir()
     (tmp_path / "ocupada" / "algo.txt").write_text("x", encoding="utf-8")
-    r = run("scaffold.py", "--nombre", "ocupada", "--backend", "java")
+    r = run("scaffold.py", "--nombre", "ocupada", "--backend", "java", "--metodologia", "sdd")
     assert r.returncode != 0
     assert "--force" in r.stdout + r.stderr
 
@@ -143,3 +145,20 @@ def test_nombre_con_espacios_y_acentos_se_acepta(run, tmp_path: Path):
     r = run("scaffold.py", "--nombre", "Mi App Ñandú", "--frontend", "vue", "--metodologia", "ninguna")
     assert r.returncode == 0, r.stderr
     assert (tmp_path / "Mi App Ñandú" / "Documentacion").is_dir()
+
+
+# --- 0.6.0 S1: la metodología la elige siempre el usuario ---------------------
+
+
+def test_sin_metodologia_falla_sin_crear_nada(run, tmp_path: Path):
+    r = run("scaffold.py", "--nombre", "p", "--backend", "java")
+    assert r.returncode != 0
+    assert "--metodologia" in r.stderr
+    assert not (tmp_path / "p").exists()
+
+
+def test_sin_sdd_obsoleto_sigue_equivaliendo_a_ninguna(run, tmp_path: Path):
+    r = run("scaffold.py", "--nombre", "p", "--backend", "java", "--sin-sdd")
+    assert r.returncode == 0, r.stderr
+    docs = tmp_path / "p" / "Documentacion"
+    assert not (docs / "specs").exists() and not (docs / "odd").exists()

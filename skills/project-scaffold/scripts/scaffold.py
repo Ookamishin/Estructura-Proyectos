@@ -2,7 +2,7 @@
 """Crea un proyecto con estructura estandarizada y carpeta Documentacion.
 
 Multiplataforma (Windows, Linux, macOS); solo usa la biblioteca estándar.
-Ejemplo: python3 scaffold.py --nombre mi-api --backend java --frontend angular --ruta ~/proyectos
+Ejemplo: python3 scaffold.py --nombre mi-api --backend java --frontend angular --metodologia sdd --ruta ~/proyectos
 """
 import argparse
 import re
@@ -126,8 +126,8 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--fullstack", choices=FULLSTACKS, help="un solo proyecto; no se combina con --backend/--frontend")
     p.add_argument("--ruta", default=".", help="directorio destino (por defecto, el actual)")
     p.add_argument("--force", action="store_true", help="permite usar una carpeta destino no vacía (no sobrescribe archivos existentes)")
-    p.add_argument("--metodologia", choices=METODOLOGIAS, default="sdd",
-                   help="flujo de trabajo: sdd (specs), odd (tareas ligeras), ambas o ninguna (por defecto, sdd)")
+    p.add_argument("--metodologia", choices=METODOLOGIAS,
+                   help="obligatorio: sdd (specs), odd (tareas ligeras), ambas o ninguna; la elige el usuario")
     p.add_argument("--sin-sdd", action="store_true", help="obsoleto: quita SDD (equivale a --metodologia odd/ninguna)")
     args = p.parse_args()
     if not nombre_valido(args.nombre):
@@ -137,7 +137,10 @@ def parse_args() -> argparse.Namespace:
     if args.fullstack and (args.backend or args.frontend):
         p.error("--fullstack no se combina con --backend ni --frontend.")
     if args.sin_sdd:
-        args.metodologia = {"sdd": "ninguna", "ambas": "odd"}.get(args.metodologia, args.metodologia)
+        metodologia = args.metodologia or "sdd"
+        args.metodologia = {"sdd": "ninguna", "ambas": "odd"}.get(metodologia, metodologia)
+    elif args.metodologia is None:
+        p.error("indica --metodologia sdd|odd|ambas|ninguna (la elige el usuario; no hay valor por defecto).")
     return args
 
 
