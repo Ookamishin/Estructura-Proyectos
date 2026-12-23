@@ -7,25 +7,10 @@ Ejemplo: python3 nueva_tarea.py --nombre "migrar sesiones" --ruta ~/proyectos/mi
 from __future__ import annotations
 
 import argparse
-import re
 import sys
-import unicodedata
-from datetime import date
 from pathlib import Path
 
-SKILL_ROOT = Path(__file__).resolve().parent.parent
-NUM = re.compile(r"^(\d{3})-")
-
-
-def slugify(texto: str) -> str:
-    ascii_text = unicodedata.normalize("NFKD", texto).encode("ascii", "ignore").decode()
-    return re.sub(r"[^a-z0-9]+", "-", ascii_text.lower()).strip("-")
-
-
-def next_number(*carpetas: Path) -> str:
-    numeros = [int(m.group(1)) for c in carpetas if c.is_dir()
-               for e in c.iterdir() if (m := NUM.match(e.name))]
-    return f"{max(numeros, default=0) + 1:03d}"
+from _comun import SKILL_ROOT, fill_template, next_number, slugify
 
 
 def main() -> None:
@@ -44,14 +29,10 @@ def main() -> None:
     tasks = docs / "odd" / "tasks"
     tasks.mkdir(parents=True, exist_ok=True)
 
-    numero = next_number(tasks, docs / "specs")
+    numero = next_number(docs)
     propia = docs / "odd" / "_plantillas" / "tarea.md"
     plantilla = propia if propia.exists() else SKILL_ROOT / "templates" / "odd" / "tarea.md"
-    texto = (plantilla.read_text(encoding="utf-8").replace("NNN", numero)
-             .replace("<nombre de la tarea>", args.nombre)
-             .replace("<AAAA-MM-DD>", date.today().isoformat()))
-    if args.autor:
-        texto = texto.replace("Autor: <nombre>", f"Autor: {args.autor}")
+    texto = fill_template(plantilla.read_text(encoding="utf-8"), numero, "<nombre de la tarea>", args.nombre, args.autor)
     destino = tasks / f"{numero}-{slug}.md"
     destino.write_text(texto, encoding="utf-8")
     print(f"Tarea creada en: {destino}")
